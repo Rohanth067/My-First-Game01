@@ -1,0 +1,186 @@
+# 🚀 Space Dodger Game (Single HTML File)
+
+Save this as:
+
+```plaintext
+index.html
+```
+
+Then open it in your browser OR upload it to GitHub Pages 🌍
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Space Dodger 🚀</title>
+
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: black;
+            font-family: Arial;
+        }
+
+        canvas {
+            display: block;
+            background: linear-gradient(to bottom, #000010, #000000);
+        }
+
+        #score {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            font-size: 24px;
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 40px;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<div id="gameOver">
+    💥 GAME OVER 💥<br><br>
+    Refresh to Play Again
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const player = {
+    x: canvas.width / 2 - 25,
+    y: canvas.height - 100,
+    width: 50,
+    height: 50,
+    speed: 8
+};
+
+let keys = {};
+let obstacles = [];
+let score = 0;
+let gameEnded = false;
+
+const scoreDisplay = document.getElementById("score");
+const gameOverText = document.getElementById("gameOver");
+
+window.addEventListener("keydown", (e) => {
+    keys[e.key] = true;
+});
+
+window.addEventListener("keyup", (e) => {
+    keys[e.key] = false;
+});
+
+function createObstacle() {
+    obstacles.push({
+        x: Math.random() * (canvas.width - 40),
+        y: -40,
+        width: 40,
+        height: 40,
+        speed: 4 + Math.random() * 4
+    });
+}
+
+function drawPlayer() {
+    ctx.fillStyle = "cyan";
+    ctx.fillRect(player.x, player.y, player.width, player.height);
+
+    ctx.fillStyle = "white";
+    ctx.fillRect(player.x + 15, player.y - 10, 20, 10);
+}
+
+function drawObstacles() {
+    ctx.fillStyle = "red";
+
+    for (let obstacle of obstacles) {
+        ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+    }
+}
+
+function updatePlayer() {
+    if (keys["ArrowLeft"] && player.x > 0) {
+        player.x -= player.speed;
+    }
+
+    if (keys["ArrowRight"] && player.x < canvas.width - player.width) {
+        player.x += player.speed;
+    }
+}
+
+function updateObstacles() {
+    for (let obstacle of obstacles) {
+        obstacle.y += obstacle.speed;
+
+        if (
+            player.x < obstacle.x + obstacle.width &&
+            player.x + player.width > obstacle.x &&
+            player.y < obstacle.y + obstacle.height &&
+            player.y + player.height > obstacle.y
+        ) {
+            endGame();
+        }
+    }
+
+    obstacles = obstacles.filter(o => o.y < canvas.height + 50);
+}
+
+function drawStars() {
+    for (let i = 0; i < 100; i++) {
+        ctx.fillStyle = "white";
+        ctx.fillRect(
+            Math.random() * canvas.width,
+            Math.random() * canvas.height,
+            2,
+            2
+        );
+    }
+}
+
+function endGame() {
+    gameEnded = true;
+    gameOverText.style.display = "block";
+}
+
+function gameLoop() {
+    if (gameEnded) return;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawStars();
+    drawPlayer();
+    drawObstacles();
+
+    updatePlayer();
+    updateObstacles();
+
+    score++;
+    scoreDisplay.innerText = "Score: " + score;
+
+    requestAnimationFrame(gameLoop);
+}
+
+setInterval(createObstacle, 700);
+
+gameLoop();
+</script>
+
+</body>
+</html>
+```
